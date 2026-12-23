@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import * as fitTextModule from "../src/fitText.mjs";
 import {
   DEFAULT_MARQUEE_SPEED,
   DEFAULT_SIGN_COLOR,
   findLargestFittingFontSize,
   fitHorizontalTextToContainer,
   getAdjacentMarqueeSpeed,
+  getNextMarqueeSpeed,
   normalizeMessage,
   resolveMarqueeSpeed,
   resolveSignColor,
@@ -223,4 +225,71 @@ test("getAdjacentMarqueeSpeed steps through speed presets without leaving bounds
   assert.equal(getAdjacentMarqueeSpeed(0.8, -1), 0.8);
   assert.equal(getAdjacentMarqueeSpeed(3, 1), 3);
   assert.equal(getAdjacentMarqueeSpeed("7", -1), 2);
+});
+
+test("getNextMarqueeSpeed cycles through presets and wraps around", () => {
+  assert.equal(getNextMarqueeSpeed(0.8), 1);
+  assert.equal(getNextMarqueeSpeed(1), 1.5);
+  assert.equal(getNextMarqueeSpeed(1.5), 2);
+  assert.equal(getNextMarqueeSpeed(2), 3);
+  assert.equal(getNextMarqueeSpeed(3), 0.8);
+  assert.equal(getNextMarqueeSpeed("1.5"), 2);
+  assert.equal(getNextMarqueeSpeed("invalid"), 0.8);
+  assert.equal(getNextMarqueeSpeed(), 0.8);
+});
+
+test("resolveSignColorPreset and resolveSignColor accept preset names and case-insensitive hex", () => {
+  assert.equal(resolveSignColorPreset("#26F1FF").name, "cyan");
+  assert.equal(resolveSignColorPreset("cyan").value, "#26f1ff");
+  assert.equal(resolveSignColorPreset("Cyan").value, "#26f1ff");
+  assert.equal(resolveSignColorPreset("  #FF4FD8  ").name, "pink");
+  assert.equal(resolveSignColor("Cyan"), "#26f1ff");
+  assert.equal(resolveSignColor("#26F1FF"), "#26f1ff");
+  assert.equal(resolveSignColor("unknown"), DEFAULT_SIGN_COLOR);
+  assert.equal(resolveSignColorPreset(null).name, "lime");
+});
+
+test("fitHorizontalTextToContainer caps font size in portrait viewports without altering landscape", () => {
+  const portraitText = {
+    style: {},
+    get scrollWidth() {
+      return Number.parseInt(this.style.fontSize, 10) * 6;
+    },
+    get scrollHeight() {
+      return Number.parseInt(this.style.fontSize, 10);
+    },
+  };
+  const portraitResult = fitHorizontalTextToContainer({
+    textElement: portraitText,
+    containerElement: { clientWidth: 390, clientHeight: 844 },
+    min: 4,
+    max: 1100,
+  });
+
+  assert.equal(portraitResult.fontSize, Math.ceil(390 * 0.9));
+  assert.equal(portraitResult.shouldScroll, true);
+  assert.equal(portraitText.style.fontSize, `${Math.ceil(390 * 0.9)}px`);
+
+  const squareText = {
+    style: {},
+    get scrollWidth() {
+      return Number.parseInt(this.style.fontSize, 10) * 6;
+    },
+    get scrollHeight() {
+      return Math.round(Number.parseInt(this.style.fontSize, 10) * 0.6);
+    },
+  };
+  const squareResult = fitHorizontalTextToContainer({
+    textElement: squareText,
+    containerElement: { clientWidth: 300, clientHeight: 300 },
+    min: 4,
+    max: 1100,
+  });
+
+  assert.equal(squareResult.fontSize, Math.ceil(300 * 1.35));
+  assert.equal(squareResult.shouldScroll, true);
+});
+
+test("fitTextToContainer dead export is removed", () => {
+  assert.equal("fitTextToContainer" in fitTextModule, false);
 });

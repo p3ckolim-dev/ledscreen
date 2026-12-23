@@ -2,9 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  COLOR_CACHE_KEY,
   MESSAGE_CACHE_KEY,
+  SPEED_CACHE_KEY,
+  readCachedColor,
   readCachedMessage,
+  readCachedSpeed,
+  writeCachedColor,
   writeCachedMessage,
+  writeCachedSpeed,
 } from "../src/preferences.mjs";
 
 function createMemoryStorage() {
@@ -57,4 +63,76 @@ test("message cache helpers tolerate unavailable storage", () => {
 
   assert.equal(readCachedMessage(blockedStorage), "");
   assert.doesNotThrow(() => writeCachedMessage("문구", blockedStorage));
+});
+
+test("writeCachedColor stores the selected color in local storage", () => {
+  const storage = createMemoryStorage();
+
+  writeCachedColor("cyan", storage);
+
+  assert.equal(storage.getItem(COLOR_CACHE_KEY), "cyan");
+  assert.equal(readCachedColor(storage), "cyan");
+});
+
+test("writeCachedColor clears the cached color when the value is empty", () => {
+  const storage = createMemoryStorage();
+  storage.setItem(COLOR_CACHE_KEY, "amber");
+
+  writeCachedColor("", storage);
+
+  assert.equal(storage.getItem(COLOR_CACHE_KEY), null);
+  assert.equal(readCachedColor(storage), "");
+});
+
+test("color cache helpers tolerate unavailable storage", () => {
+  const blockedStorage = {
+    getItem() {
+      throw new Error("blocked");
+    },
+    removeItem() {
+      throw new Error("blocked");
+    },
+    setItem() {
+      throw new Error("blocked");
+    },
+  };
+
+  assert.equal(readCachedColor(blockedStorage), "");
+  assert.doesNotThrow(() => writeCachedColor("pink", blockedStorage));
+});
+
+test("writeCachedSpeed stores the selected speed as a string in local storage", () => {
+  const storage = createMemoryStorage();
+
+  writeCachedSpeed(1.5, storage);
+
+  assert.equal(storage.getItem(SPEED_CACHE_KEY), "1.5");
+  assert.equal(readCachedSpeed(storage), "1.5");
+});
+
+test("writeCachedSpeed clears the cached speed when the value is empty", () => {
+  const storage = createMemoryStorage();
+  storage.setItem(SPEED_CACHE_KEY, "2");
+
+  writeCachedSpeed("", storage);
+
+  assert.equal(storage.getItem(SPEED_CACHE_KEY), null);
+  assert.equal(readCachedSpeed(storage), "");
+});
+
+test("speed cache helpers tolerate unavailable storage", () => {
+  const blockedStorage = {
+    getItem() {
+      throw new Error("blocked");
+    },
+    removeItem() {
+      throw new Error("blocked");
+    },
+    setItem() {
+      throw new Error("blocked");
+    },
+  };
+
+  assert.equal(readCachedSpeed(blockedStorage), "");
+  assert.doesNotThrow(() => writeCachedSpeed(3, blockedStorage));
 });

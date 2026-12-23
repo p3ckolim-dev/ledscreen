@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="LED Screen">
+  <defs>
+    <radialGradient id="ambient" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#b7ff00" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#b7ff00" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#b7ff00" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="dot-grid" x="18" y="18" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="9.4" fill="#171d12" />
+    </pattern>
+    <filter id="led-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+    <filter id="led-bloom" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4.5" />
+    </filter>
+    <g id="led-mark">
+      <!-- L -->
+      <circle cx="116" cy="172" r="11.2" />
+      <circle cx="116" cy="200" r="11.2" />
+      <circle cx="116" cy="228" r="11.2" />
+      <circle cx="116" cy="256" r="11.2" />
+      <circle cx="116" cy="284" r="11.2" />
+      <circle cx="116" cy="312" r="11.2" />
+      <circle cx="116" cy="340" r="11.2" />
+      <circle cx="144" cy="340" r="11.2" />
+      <circle cx="172" cy="340" r="11.2" />
+      <!-- E -->
+      <circle cx="228" cy="172" r="11.2" />
+      <circle cx="256" cy="172" r="11.2" />
+      <circle cx="284" cy="172" r="11.2" />
+      <circle cx="228" cy="200" r="11.2" />
+      <circle cx="228" cy="228" r="11.2" />
+      <circle cx="228" cy="256" r="11.2" />
+      <circle cx="256" cy="256" r="11.2" />
+      <circle cx="284" cy="256" r="11.2" />
+      <circle cx="228" cy="284" r="11.2" />
+      <circle cx="228" cy="312" r="11.2" />
+      <circle cx="228" cy="340" r="11.2" />
+      <circle cx="256" cy="340" r="11.2" />
+      <circle cx="284" cy="340" r="11.2" />
+      <!-- D -->
+      <circle cx="340" cy="172" r="11.2" />
+      <circle cx="368" cy="172" r="11.2" />
+      <circle cx="340" cy="200" r="11.2" />
+      <circle cx="396" cy="200" r="11.2" />
+      <circle cx="340" cy="228" r="11.2" />
+      <circle cx="396" cy="228" r="11.2" />
+      <circle cx="340" cy="256" r="11.2" />
+      <circle cx="396" cy="256" r="11.2" />
+      <circle cx="340" cy="284" r="11.2" />
+      <circle cx="396" cy="284" r="11.2" />
+      <circle cx="340" cy="312" r="11.2" />
+      <circle cx="396" cy="312" r="11.2" />
+      <circle cx="340" cy="340" r="11.2" />
+      <circle cx="368" cy="340" r="11.2" />
+    </g>
+    <g id="led-cores">
+      <!-- L -->
+      <circle cx="116" cy="172" r="5.4" />
+      <circle cx="116" cy="200" r="5.4" />
+      <circle cx="116" cy="228" r="5.4" />
+      <circle cx="116" cy="256" r="5.4" />
+      <circle cx="116" cy="284" r="5.4" />
+      <circle cx="116" cy="312" r="5.4" />
+      <circle cx="116" cy="340" r="5.4" />
+      <circle cx="144" cy="340" r="5.4" />
+      <circle cx="172" cy="340" r="5.4" />
+      <!-- E -->
+      <circle cx="228" cy="172" r="5.4" />
+      <circle cx="256" cy="172" r="5.4" />
+      <circle cx="284" cy="172" r="5.4" />
+      <circle cx="228" cy="200" r="5.4" />
+      <circle cx="228" cy="228" r="5.4" />
+      <circle cx="228" cy="256" r="5.4" />
+      <circle cx="256" cy="256" r="5.4" />
+      <circle cx="284" cy="256" r="5.4" />
+      <circle cx="228" cy="284" r="5.4" />
+      <circle cx="228" cy="312" r="5.4" />
+      <circle cx="228" cy="340" r="5.4" />
+      <circle cx="256" cy="340" r="5.4" />
+      <circle cx="284" cy="340" r="5.4" />
+      <!-- D -->
+      <circle cx="340" cy="172" r="5.4" />
+      <circle cx="368" cy="172" r="5.4" />
+      <circle cx="340" cy="200" r="5.4" />
+      <circle cx="396" cy="200" r="5.4" />
+      <circle cx="340" cy="228" r="5.4" />
+      <circle cx="396" cy="228" r="5.4" />
+      <circle cx="340" cy="256" r="5.4" />
+      <circle cx="396" cy="256" r="5.4" />
+      <circle cx="340" cy="284" r="5.4" />
+      <circle cx="396" cy="284" r="5.4" />
+      <circle cx="340" cy="312" r="5.4" />
+      <circle cx="396" cy="312" r="5.4" />
+      <circle cx="340" cy="340" r="5.4" />
+      <circle cx="368" cy="340" r="5.4" />
+    </g>
+  </defs>
+
+  <rect width="512" height="512" fill="#050505" />
+  <rect width="512" height="512" fill="url(#ambient)" />
+  <rect x="18" y="18" width="476" height="476" fill="url(#dot-grid)" />
+
+  <use href="#led-mark" fill="#b7ff00" opacity="0.65" filter="url(#led-glow)" />
+  <use href="#led-mark" fill="#c4ff24" opacity="0.85" filter="url(#led-bloom)" />
+  <use href="#led-mark" fill="#b7ff00" />
+  <use href="#led-cores" fill="#f2ffc2" opacity="0.9" />
+</svg>

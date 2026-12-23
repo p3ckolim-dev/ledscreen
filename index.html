@@ -4,10 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#050505">
+    <meta name="description" content="핸드폰에서 입력한 문구를 전체 화면 가로 LED 전광판으로 띄우는 초경량 웹앱. 마크다운 강조, 색상·속도 조절, 링크 공유, 오프라인 지원.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LED Screen">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LED Screen — 모바일 LED 전광판">
+    <meta property="og:description" content="핸드폰에서 입력한 문구를 전체 화면 가로 LED 전광판으로 띄우는 초경량 웹앱. 마크다운 강조, 색상·속도 조절, 링크 공유, 오프라인 지원.">
+    <meta property="og:url" content="https://p3ckolim-dev.github.io/ledscreen/">
+    <meta property="og:image" content="https://p3ckolim-dev.github.io/ledscreen/icons/og-card.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LED Screen — 모바일 LED 전광판">
+    <meta name="twitter:description" content="핸드폰에서 입력한 문구를 전체 화면 가로 LED 전광판으로 띄우는 초경량 웹앱. 마크다운 강조, 색상·속도 조절, 링크 공유, 오프라인 지원.">
+    <meta name="twitter:image" content="https://p3ckolim-dev.github.io/ledscreen/icons/og-card.png">
     <title>LED Screen</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050505'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23b7ff00'/%3E%3C/svg%3E">
-    <link rel="manifest" href="./manifest.webmanifest?v=20260602-markdown">
-    <link rel="stylesheet" href="./styles.css?v=20260602-markdown">
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest?v=20261223-launch">
+    <link rel="stylesheet" href="./styles.css?v=20261223-launch">
   </head>
   <body>
     <main class="app">
@@ -18,19 +33,31 @@
             <h1>LED Screen</h1>
           </div>
 
-          <label class="message-field">
-            <span class="field-heading">
-              <span>Message</span>
-              <span class="counter"><strong data-char-count>0</strong>/120</span>
-            </span>
+          <div class="message-field">
+            <div class="field-heading">
+              <label class="field-label" for="messageInput">Message</label>
+              <div class="field-heading-meta">
+                <button
+                  class="clear-button"
+                  data-clear-button
+                  type="button"
+                  aria-label="Clear message"
+                  hidden
+                >Clear</button>
+                <span class="counter"><strong data-char-count>0</strong>/120</span>
+              </div>
+            </div>
             <textarea
+              id="messageInput"
               data-message-input
-              rows="4"
+              rows="3"
               maxlength="120"
-              placeholder="오늘의 문구"
+              placeholder="오늘의 문구 (예: **오늘도** 화이팅!)"
+              aria-describedby="messageHint"
               autofocus
             ></textarea>
-          </label>
+            <p id="messageHint" class="field-hint"><code>**굵게**</code> · <code>*기울임*</code> · <code>~~취소선~~</code> · <code>`강조`</code></p>
+          </div>
 
           <fieldset class="color-picker">
             <legend>Color</legend>
@@ -69,7 +96,7 @@
           <fieldset class="speed-picker">
             <legend>Speed</legend>
             <div class="speed-stepper">
-              <input data-speed-input type="hidden" name="marqueeSpeed" value="3">
+              <input id="marqueeSpeed" data-speed-input type="hidden" name="marqueeSpeed" value="3">
               <button class="step-button" data-speed-down type="button" aria-label="Decrease speed">‹</button>
               <output class="speed-value" data-speed-value for="marqueeSpeed">3x</output>
               <button class="step-button" data-speed-up type="button" aria-label="Increase speed">›</button>
@@ -77,15 +104,87 @@
           </fieldset>
 
           <div class="setup-actions">
-            <button class="start-button" data-start-button type="submit">Start</button>
+            <span class="share-status" data-share-status role="status" aria-live="polite"></span>
+            <button class="share-button" data-share-button type="button" disabled>
+              <svg class="button-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <span>Share</span>
+            </button>
+            <button class="start-button" data-start-button type="submit" disabled>Start</button>
           </div>
         </form>
       </section>
 
       <section class="screen" data-screen-view hidden>
-        <div class="screen-toolbar" aria-label="Display controls">
-          <button class="icon-button" data-edit-button type="button" aria-label="Edit message">x</button>
-          <button class="icon-button" data-fullscreen-button type="button" aria-label="Fullscreen">⛶</button>
+        <div class="screen-toolbar" role="toolbar" aria-label="Display controls">
+          <button
+            class="icon-button"
+            data-pause-button
+            type="button"
+            aria-label="Pause scrolling"
+            aria-pressed="false"
+            hidden
+          >
+            <svg class="toolbar-icon icon-default" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.2"/>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/>
+            </svg>
+            <svg class="toolbar-icon icon-alt" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.8a1 1 0 0 1 1.52-.85l11.2 7.2a1 1 0 0 1 0 1.7l-11.2 7.2A1 1 0 0 1 7 19.2Z"/>
+            </svg>
+          </button>
+          <button
+            class="icon-button speed-pill-button"
+            data-live-speed-button
+            type="button"
+            aria-label="Change scroll speed"
+            hidden
+          >3x</button>
+          <button
+            class="icon-button"
+            data-rotate-button
+            type="button"
+            aria-label="Rotate 90 degrees"
+            aria-pressed="false"
+          >
+            <svg class="toolbar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+          </button>
+          <button
+            class="icon-button"
+            data-fullscreen-button
+            type="button"
+            aria-label="Toggle fullscreen"
+            aria-pressed="false"
+          >
+            <svg class="toolbar-icon icon-default" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+            <svg class="toolbar-icon icon-alt" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3"/>
+              <path d="M21 8h-3a2 2 0 0 1-2-2V3"/>
+              <path d="M3 16h3a2 2 0 0 1 2 2v3"/>
+              <path d="M16 21v-3a2 2 0 0 1 2-2h3"/>
+            </svg>
+          </button>
+          <button
+            class="icon-button"
+            data-edit-button
+            type="button"
+            aria-label="Edit message"
+          >
+            <svg class="toolbar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/>
+              <path d="m6 6 12 12"/>
+            </svg>
+          </button>
         </div>
         <div class="sign-shell">
           <div class="sign-area" data-sign-area>
@@ -95,6 +194,6 @@
       </section>
     </main>
 
-    <script type="module" src="./src/app.mjs?v=20260602-markdown"></script>
+    <script type="module" src="./src/app.mjs?v=20261223-launch"></script>
   </body>
 </html>

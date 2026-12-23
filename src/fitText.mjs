@@ -46,9 +46,18 @@ export function resolveSignColor(value) {
 }
 
 export function resolveSignColorPreset(value) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+
+  if (!normalized) {
+    return SIGN_COLOR_PRESETS[0];
+  }
+
   return (
-    SIGN_COLOR_PRESETS.find((preset) => preset.value === value) ??
-    SIGN_COLOR_PRESETS[0]
+    SIGN_COLOR_PRESETS.find(
+      (preset) =>
+        preset.value.toLowerCase() === normalized ||
+        preset.name.toLowerCase() === normalized,
+    ) ?? SIGN_COLOR_PRESETS[0]
   );
 }
 
@@ -66,6 +75,15 @@ export function getAdjacentMarqueeSpeed(value, direction) {
       : Math.min(MARQUEE_SPEED_PRESETS.length - 1, currentIndex + 1);
 
   return MARQUEE_SPEED_PRESETS[nextIndex];
+}
+
+export function getNextMarqueeSpeed(value) {
+  const speed = resolveMarqueeSpeed(value);
+  const currentIndex = MARQUEE_SPEED_PRESETS.indexOf(speed);
+
+  return MARQUEE_SPEED_PRESETS[
+    (currentIndex + 1) % MARQUEE_SPEED_PRESETS.length
+  ];
 }
 
 function assignStyle(style, name, value) {
@@ -109,7 +127,9 @@ export function fitHorizontalTextToContainer({
     };
   }
 
-  const cappedMax = Math.max(min, Math.min(max, Math.ceil(height * 1.35)));
+  const dimensionCap =
+    height > width ? Math.ceil(width * 0.9) : Math.ceil(height * 1.35);
+  const cappedMax = Math.max(min, Math.min(max, dimensionCap));
   const fitsHeight = (size) => {
     textElement.style.fontSize = `${size}px`;
     return textElement.scrollHeight <= height;
@@ -156,40 +176,4 @@ export function fitHorizontalTextToContainer({
     shouldScroll,
     overflowWidth,
   };
-}
-
-export function fitTextToContainer({
-  textElement,
-  containerElement,
-  min = 4,
-  max = 960,
-}) {
-  if (!textElement || !containerElement) {
-    return 0;
-  }
-
-  const width = containerElement.clientWidth;
-  const height = containerElement.clientHeight;
-
-  if (width <= 0 || height <= 0) {
-    return 0;
-  }
-
-  const cappedMax = Math.max(min, Math.min(max, Math.ceil(height * 1.35)));
-  const fits = (size) => {
-    textElement.style.fontSize = `${size}px`;
-    return (
-      textElement.scrollWidth <= width + 1 &&
-      textElement.scrollHeight <= height + 1
-    );
-  };
-
-  const fontSize = findLargestFittingFontSize({
-    min,
-    max: cappedMax,
-    fits,
-  });
-
-  textElement.style.fontSize = `${fontSize}px`;
-  return fontSize;
 }

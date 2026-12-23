@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Syntax check JavaScript modules
+        run: node --check src/app.mjs src/fitText.mjs src/markdown.mjs src/preferences.mjs src/share.mjs sw.js
+
+      - name: Verify manifest, icons, and asset versions
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const manifest = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+            if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
+              throw new Error("manifest.webmanifest must define at least one icon");
+            }
+            for (const icon of manifest.icons) {
+              const rel = String(icon.src || "").split(/[?#]/)[0];
+              if (!rel || !fs.existsSync(path.resolve(rel))) {
+                throw new Error(`Missing manifest icon file: ${icon.src}`);
+              }
+            }
+
+            const versionedFiles = ["index.html", "src/app.mjs", "sw.js"];
+            const versions = new Set();
+            for (const file of versionedFiles) {
+              const content = fs.readFileSync(file, "utf8");
+              const matches = [...content.matchAll(/\?v=([A-Za-z0-9._-]+)/g)].map((m) => m[1]);
+              if (matches.length === 0) {
+                throw new Error(`No ?v= query strings found in ${file}`);
+              }
+              for (const v of matches) {
+                versions.add(v);
+              }
+            }
+            if (versions.size !== 1) {
+              throw new Error(`Mismatched ?v= versions: ${[...versions].join(", ")}`);
+            }
+            const [version] = [...versions];
+            console.log(`Manifest, ${manifest.icons.length} icons, and asset version (${version}) verified.`);
+          '
