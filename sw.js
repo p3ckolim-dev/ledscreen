@@ -1,4 +1,5 @@
-const CACHE_NAME = "ledscreen-20261223-launch";
+const CACHE_PREFIX = "ledscreen-";
+const CACHE_NAME = "ledscreen-20261224-cache-isolation";
 
 const PRECACHE_URLS = [
   "./",
@@ -32,7 +33,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )
@@ -64,14 +65,15 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(async () => {
-        const cached = await caches.match(request);
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
         if (cached) {
           return cached;
         }
         if (request.mode === "navigate") {
           return (
-            (await caches.match("./index.html")) ||
-            (await caches.match("./")) ||
+            (await cache.match("./index.html")) ||
+            (await cache.match("./")) ||
             Response.error()
           );
         }
